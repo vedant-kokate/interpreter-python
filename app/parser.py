@@ -1,5 +1,5 @@
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, Function, If, Print, Var, While
+from app.stmt import Block, Expression, Function, If, Print, Return, Var, While
 
 MAX_ARGUMENTS = 255
 
@@ -74,6 +74,8 @@ class Parser:
             return self.while_statement()
         if self.match("FOR"):
             return self.for_statement()
+        if self.match("RETURN"):
+            return self.return_statement()
 
         return self.expression_statement()
 
@@ -81,6 +83,12 @@ class Parser:
         expression = self.expression()
         self.consume("SEMICOLON", "Expect ';' after expression.")
         return Expression(expression)
+
+    def return_statement(self):
+        keyword = self.previous()
+        value = None if self.check("SEMICOLON") else self.expression()
+        self.consume("SEMICOLON", "Expect ';' after return value.")
+        return Return(keyword, value)
 
     def if_statement(self):
         self.consume("LEFT_PAREN", "Expect '(' after 'if'.")

@@ -48,4 +48,10 @@ class Function:
     body: list[Stmt]
 
 
-Stmt = Union[Expression, Print, Var, Block, If, While, Function]
+@dataclass
+class Return:
+    keyword: Token
+    value: Expr | None
+
+
+Stmt = Union[Expression, Print, Var, Block, If, While, Function, Return]

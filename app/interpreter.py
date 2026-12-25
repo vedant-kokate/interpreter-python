@@ -2,7 +2,15 @@ from app.callables import NATIVE_FUNCTIONS, NativeFunction
 from app.environment import Environment
 from app.errors import LoxRuntimeError
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, Function, If, Print, Var, While
+from app.stmt import Block, Expression, Function, If, Print, Return, Var, While
+
+
+class ReturnSignal(Exception):
+    """Raised by a return statement to unwind to the function call."""
+
+    def __init__(self, value):
+        super().__init__()
+        self.value = value
 
 
 class LoxFunction:
@@ -17,8 +25,12 @@ class LoxFunction:
         scope = Environment(self.closure)
         for parameter, argument in zip(self.declaration.parameters, arguments):
             scope.define(parameter.lexeme, argument)
-        for statement in self.declaration.body:
-            execute(statement, scope)
+        try:
+            for statement in self.declaration.body:
+                execute(statement, scope)
+        except ReturnSignal as signal:
+            return signal.value
+        return None
 
     def __str__(self):
         return f"<fn {self.declaration.name.lexeme}>"
@@ -57,6 +69,11 @@ def execute(stmt, environment):
             execute(stmt.body, environment)
     elif isinstance(stmt, Function):
         environment.define(stmt.name.lexeme, LoxFunction(stmt, environment))
+    elif isinstance(stmt, Return):
+        value = None
+        if stmt.value is not None:
+            value = evaluate(stmt.value, environment)
+        raise ReturnSignal(value)
     else:
         raise TypeError(f"Unknown statement: {stmt!r}")
 
