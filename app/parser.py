@@ -1,13 +1,8 @@
+from app.errors import ParseError
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
 from app.stmt import Block, Expression, Function, If, Print, Return, Var, While
 
 MAX_ARGUMENTS = 255
-
-
-class ParseError(Exception):
-    def __init__(self, token, message):
-        where = "end" if token.type == "EOF" else f"'{token.lexeme}'"
-        super().__init__(f"[line {token.line}] Error at {where}: {message}")
 
 
 class Parser:

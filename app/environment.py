@@ -7,21 +7,26 @@ class Environment:
     def __init__(self, enclosing=None):
         self.values = {}
         self.enclosing = enclosing
+        self.globals = self if enclosing is None else enclosing.globals
 
     def define(self, name, value):
         self.values[name] = value
 
-    def get(self, name):
-        return self.scope_of(name).values[name.lexeme]
+    def get(self, name, depth):
+        return self.scope_of(name, depth).values[name.lexeme]
 
-    def assign(self, name, value):
-        self.scope_of(name).values[name.lexeme] = value
+    def assign(self, name, depth, value):
+        self.scope_of(name, depth).values[name.lexeme] = value
 
-    def scope_of(self, name):
-        """Return the innermost scope that defines the variable."""
-        scope = self
-        while scope is not None:
-            if name.lexeme in scope.values:
-                return scope
-            scope = scope.enclosing
-        raise LoxRuntimeError(name, f"Undefined variable '{name.lexeme}'.")
+    def scope_of(self, name, depth):
+        """Return the scope the resolver chose; a depth of None means global."""
+        if depth is None:
+            scope = self.globals
+        else:
+            scope = self
+            for _ in range(depth):
+                scope = scope.enclosing
+
+        if name.lexeme not in scope.values:
+            raise LoxRuntimeError(name, f"Undefined variable '{name.lexeme}'.")
+        return scope

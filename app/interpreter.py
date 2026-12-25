@@ -92,10 +92,10 @@ def evaluate(expr, environment):
             return -right
         return not is_truthy(right)
     if isinstance(expr, Variable):
-        return environment.get(expr.name)
+        return environment.get(expr.name, expr.depth)
     if isinstance(expr, Assign):
         value = evaluate(expr.value, environment)
-        environment.assign(expr.name, value)
+        environment.assign(expr.name, expr.depth, value)
         return value
     if isinstance(expr, Logical):
         left = evaluate(expr.left, environment)

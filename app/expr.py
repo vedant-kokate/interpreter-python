@@ -32,12 +32,14 @@ class Binary:
 @dataclass
 class Variable:
     name: Token
+    depth: int | None = None  # Set by the resolver.
 
 
 @dataclass
 class Assign:
     name: Token
     value: Expr
+    depth: int | None = None  # Set by the resolver.
 
 
 @dataclass

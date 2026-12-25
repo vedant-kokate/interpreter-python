@@ -1,9 +1,10 @@
 import sys
 
-from app.errors import LoxRuntimeError
+from app.errors import LoxRuntimeError, ParseError
 from app.expr import to_string
 from app.interpreter import create_globals, evaluate, execute, stringify
-from app.parser import ParseError, Parser
+from app.parser import Parser
+from app.resolver import Resolver
 from app.scanner import scan
 
 # Each Lox call uses several Python calls, so the default of 1000 is too low.
@@ -44,6 +45,7 @@ def main():
     try:
         if command == "run":
             statements = parser.parse_program()
+            Resolver().resolve_all(statements)
         else:
             expression = parser.parse()
     except ParseError as error:
