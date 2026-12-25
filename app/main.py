@@ -38,6 +38,7 @@ def main():
         "<=": "LESS_EQUAL",
         ">": "GREATER",
         ">=": "GREATER_EQUAL",
+        "/": "SLASH",
     }
 
     line = 1
@@ -45,6 +46,12 @@ def main():
     position = 0
 
     while position < len(file_contents):
+        if file_contents.startswith("//", position):
+            # Skip the comment but leave the newline, so it still gets counted.
+            while position < len(file_contents) and file_contents[position] != "\n":
+                position += 1
+            continue
+
         # Prefer the longest match, so "==" is one token rather than two.
         lexeme = file_contents[position : position + 2]
         if lexeme not in token_types:
