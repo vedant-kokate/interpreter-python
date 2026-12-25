@@ -34,7 +34,13 @@ class Variable:
     name: Token
 
 
-Expr = Union[Literal, Grouping, Unary, Binary, Variable]
+@dataclass
+class Assign:
+    name: Token
+    value: Expr
+
+
+Expr = Union[Literal, Grouping, Unary, Binary, Variable, Assign]
 
 
 def to_string(expr):
@@ -55,5 +61,7 @@ def to_string(expr):
         return f"({expr.operator.lexeme} {left} {right})"
     if isinstance(expr, Variable):
         return expr.name.lexeme
+    if isinstance(expr, Assign):
+        return f"(= {expr.name.lexeme} {to_string(expr.value)})"
 
     raise TypeError(f"Unknown expression: {expr!r}")

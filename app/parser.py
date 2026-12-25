@@ -1,4 +1,4 @@
-from app.expr import Binary, Grouping, Literal, Unary, Variable
+from app.expr import Assign, Binary, Grouping, Literal, Unary, Variable
 from app.stmt import Expression, Print, Var
 
 
@@ -44,7 +44,17 @@ class Parser:
         return Expression(expression)
 
     def expression(self):
-        return self.equality()
+        return self.assignment()
+
+    def assignment(self):
+        expression = self.equality()
+        if self.match("EQUAL"):
+            equals = self.previous()
+            value = self.assignment()
+            if not isinstance(expression, Variable):
+                raise ParseError(equals, "Invalid assignment target.")
+            return Assign(expression.name, value)
+        return expression
 
     def equality(self):
         return self.binary(self.comparison, "BANG_EQUAL", "EQUAL_EQUAL")

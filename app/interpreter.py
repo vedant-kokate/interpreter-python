@@ -1,5 +1,5 @@
 from app.errors import LoxRuntimeError
-from app.expr import Binary, Grouping, Literal, Unary, Variable
+from app.expr import Assign, Binary, Grouping, Literal, Unary, Variable
 from app.stmt import Expression, Print, Var
 
 
@@ -33,6 +33,10 @@ def evaluate(expr, environment):
         return not is_truthy(right)
     if isinstance(expr, Variable):
         return environment.get(expr.name)
+    if isinstance(expr, Assign):
+        value = evaluate(expr.value, environment)
+        environment.assign(expr.name, value)
+        return value
     if isinstance(expr, Binary):
         return evaluate_binary(expr, environment)
 

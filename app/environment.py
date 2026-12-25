@@ -11,6 +11,13 @@ class Environment:
         self.values[name.lexeme] = value
 
     def get(self, name):
+        self.check_defined(name)
+        return self.values[name.lexeme]
+
+    def assign(self, name, value):
+        self.check_defined(name)
+        self.values[name.lexeme] = value
+
+    def check_defined(self, name):
         if name.lexeme not in self.values:
             raise LoxRuntimeError(name, f"Undefined variable '{name.lexeme}'.")
-        return self.values[name.lexeme]
