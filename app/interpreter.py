@@ -15,8 +15,7 @@ def evaluate(expr):
     if isinstance(expr, Unary):
         right = evaluate(expr.right)
         if expr.operator.type == "MINUS":
-            # Every Lox number is a float, so this also rejects booleans.
-            if not isinstance(right, float):
+            if not is_number(right):
                 raise LoxRuntimeError(expr.operator, "Operand must be a number.")
             return -right
         return not is_truthy(right)
@@ -32,8 +31,10 @@ def evaluate_binary(expr):
     operator = expr.operator.type
 
     if operator == "STAR":
+        check_numbers(expr.operator, left, right)
         return left * right
     if operator == "SLASH":
+        check_numbers(expr.operator, left, right)
         return left / right
     if operator == "PLUS":
         return left + right
@@ -53,6 +54,16 @@ def evaluate_binary(expr):
         return not is_equal(left, right)
 
     raise ValueError(f"Unknown binary operator: {expr.operator.lexeme}")
+
+
+def check_numbers(operator, left, right):
+    if not (is_number(left) and is_number(right)):
+        raise LoxRuntimeError(operator, "Operands must be numbers.")
+
+
+def is_number(value):
+    """Every Lox number is a float, so this also rejects booleans."""
+    return isinstance(value, float)
 
 
 def is_equal(left, right):
