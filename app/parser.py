@@ -44,12 +44,17 @@ class Parser:
 
     def class_declaration(self):
         name = self.consume("IDENTIFIER", "Expect class name.")
+        superclass = None
+        if self.match("LESS"):
+            superclass = Variable(
+                self.consume("IDENTIFIER", "Expect superclass name.")
+            )
         self.consume("LEFT_BRACE", "Expect '{' before class body.")
         methods = []
         while not self.check("RIGHT_BRACE", "EOF"):
             methods.append(self.function("method"))
         self.consume("RIGHT_BRACE", "Expect '}' after class body.")
-        return Class(name, methods)
+        return Class(name, superclass, methods)
 
     def function(self, kind):
         name = self.consume("IDENTIFIER", f"Expect {kind} name.")

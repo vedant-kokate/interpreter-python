@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Union
 
-from app.expr import Expr
+from app.expr import Expr, Variable
 from app.scanner import Token
 
 
@@ -57,6 +57,7 @@ class Return:
 @dataclass
 class Class:
     name: Token
+    superclass: Variable | None
     methods: list[Function]
 
 

@@ -60,10 +60,11 @@ class LoxFunction:
 class LoxClass:
     """A class declared in Lox code. Calling it creates an instance."""
 
-    def __init__(self, name, methods):
+    def __init__(self, name, superclass, methods):
         self.name = name
+        self.superclass = superclass
         self.methods = methods
-        self.initializer = methods.get("init")
+        self.initializer = self.find_method("init")
         self.arity = self.initializer.arity if self.initializer else 0
 
     def call(self, arguments):
@@ -71,6 +72,14 @@ class LoxClass:
         if self.initializer:
             self.initializer.bind(instance).call(arguments)
         return instance
+
+    def find_method(self, name):
+        """Return a method from this class or its nearest ancestor, or None."""
+        if name in self.methods:
+            return self.methods[name]
+        if self.superclass is not None:
+            return self.superclass.find_method(name)
+        return None
 
     def __str__(self):
         return self.name
@@ -85,8 +94,9 @@ class LoxInstance:
         """Return a field, or a method if there is no field with that name."""
         if name.lexeme in self.fields:
             return self.fields[name.lexeme]
-        if name.lexeme in self.lox_class.methods:
-            return self.lox_class.methods[name.lexeme].bind(self)
+        method = self.lox_class.find_method(name.lexeme)
+        if method is not None:
+            return method.bind(self)
         raise LoxRuntimeError(name, f"Undefined property '{name.lexeme}'.")
 
     def set(self, name, value):
@@ -130,13 +140,21 @@ def execute(stmt, environment):
     elif isinstance(stmt, Function):
         environment.define(stmt.name.lexeme, LoxFunction(stmt, environment))
     elif isinstance(stmt, Class):
+        superclass = None
+        if stmt.superclass is not None:
+            superclass = evaluate(stmt.superclass, environment)
+            if not isinstance(superclass, LoxClass):
+                raise LoxRuntimeError(
+                    stmt.superclass.name, "Superclass must be a class."
+                )
         methods = {
             method.name.lexeme: LoxFunction(
                 method, environment, is_initializer=method.name.lexeme == "init"
             )
             for method in stmt.methods
         }
-        environment.define(stmt.name.lexeme, LoxClass(stmt.name.lexeme, methods))
+        lox_class = LoxClass(stmt.name.lexeme, superclass, methods)
+        environment.define(stmt.name.lexeme, lox_class)
     elif isinstance(stmt, Return):
         value = None
         if stmt.value is not None:

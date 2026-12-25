@@ -61,6 +61,12 @@ class Resolver:
         elif isinstance(stmt, Class):
             self.declare(stmt.name)
             self.define(stmt.name)
+            if stmt.superclass is not None:
+                if stmt.superclass.name.lexeme == stmt.name.lexeme:
+                    raise ParseError(
+                        stmt.superclass.name, "A class can't inherit from itself."
+                    )
+                self.resolve_expression(stmt.superclass)
             self.resolve_methods(stmt.methods)
         elif isinstance(stmt, Return):
             if self.function_kind is None:
