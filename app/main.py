@@ -1,4 +1,8 @@
+import re
 import sys
+
+# A "." only belongs to the number if a digit follows it.
+NUMBER_PATTERN = re.compile(r"[0-9]+(\.[0-9]+)?")
 
 
 def main():
@@ -65,6 +69,12 @@ def main():
             print(f'STRING "{literal}" {literal}')
             line += literal.count("\n")
             position = end + 1
+            continue
+
+        number = NUMBER_PATTERN.match(file_contents, position)
+        if number:
+            print(f"NUMBER {number.group()} {float(number.group())}")
+            position = number.end()
             continue
 
         # Prefer the longest match, so "==" is one token rather than two.
