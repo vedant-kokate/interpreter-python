@@ -8,6 +8,7 @@ from app.expr import (
     Literal,
     Logical,
     Set,
+    This,
     Unary,
     Variable,
 )
@@ -26,6 +27,7 @@ class Resolver:
         # initializer has finished, so the variable is ready to use.
         self.scopes = []
         self.in_function = False
+        self.in_class = False
 
     def resolve_all(self, statements):
         for statement in statements:
@@ -59,8 +61,7 @@ class Resolver:
         elif isinstance(stmt, Class):
             self.declare(stmt.name)
             self.define(stmt.name)
-            for method in stmt.methods:
-                self.resolve_function(method)
+            self.resolve_methods(stmt.methods)
         elif isinstance(stmt, Return):
             if not self.in_function:
                 raise ParseError(stmt.keyword, "Can't return from top-level code.")
@@ -68,6 +69,16 @@ class Resolver:
                 self.resolve_expression(stmt.value)
         else:
             raise TypeError(f"Unknown statement: {stmt!r}")
+
+    def resolve_methods(self, methods):
+        enclosing_in_class = self.in_class
+        self.in_class = True
+        # Matches the scope that LoxFunction.bind creates around a method.
+        self.scopes.append({"this": True})
+        for method in methods:
+            self.resolve_function(method)
+        self.scopes.pop()
+        self.in_class = enclosing_in_class
 
     def resolve_function(self, function):
         enclosing_in_function = self.in_function
@@ -108,6 +119,10 @@ class Resolver:
         elif isinstance(expr, Set):
             self.resolve_expression(expr.object)
             self.resolve_expression(expr.value)
+        elif isinstance(expr, This):
+            if not self.in_class:
+                raise ParseError(expr.keyword, "Can't use 'this' outside of a class.")
+            expr.depth = self.depth_of(expr.keyword)
         else:
             raise TypeError(f"Unknown expression: {expr!r}")
 

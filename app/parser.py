@@ -8,6 +8,7 @@ from app.expr import (
     Literal,
     Logical,
     Set,
+    This,
     Unary,
     Variable,
 )
@@ -246,6 +247,8 @@ class Parser:
             return Literal(self.previous().literal)
         if self.match("IDENTIFIER"):
             return Variable(self.previous())
+        if self.match("THIS"):
+            return This(self.previous())
         if self.match("LEFT_PAREN"):
             expression = self.expression()
             self.consume("RIGHT_PAREN", "Expect ')' after expression.")

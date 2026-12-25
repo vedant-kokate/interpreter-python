@@ -69,8 +69,14 @@ class Set:
     value: Expr
 
 
+@dataclass
+class This:
+    keyword: Token
+    depth: int | None = None  # Set by the resolver.
+
+
 Expr = Union[
-    Literal, Grouping, Unary, Binary, Variable, Assign, Logical, Call, Get, Set
+    Literal, Grouping, Unary, Binary, Variable, Assign, Logical, Call, Get, Set, This
 ]
 
 
@@ -102,5 +108,7 @@ def to_string(expr):
     if isinstance(expr, Set):
         target = f"{to_string(expr.object)} {expr.name.lexeme}"
         return f"(= {target} {to_string(expr.value)})"
+    if isinstance(expr, This):
+        return "this"
 
     raise TypeError(f"Unknown expression: {expr!r}")

@@ -10,6 +10,7 @@ from app.expr import (
     Literal,
     Logical,
     Set,
+    This,
     Unary,
     Variable,
 )
@@ -43,6 +44,12 @@ class LoxFunction:
             return signal.value
         return None
 
+    def bind(self, instance):
+        """Return a copy of this method with "this" set to the instance."""
+        scope = Environment(self.closure)
+        scope.define("this", instance)
+        return LoxFunction(self.declaration, scope)
+
     def __str__(self):
         return f"<fn {self.declaration.name.lexeme}>"
 
@@ -72,7 +79,7 @@ class LoxInstance:
         if name.lexeme in self.fields:
             return self.fields[name.lexeme]
         if name.lexeme in self.lox_class.methods:
-            return self.lox_class.methods[name.lexeme]
+            return self.lox_class.methods[name.lexeme].bind(self)
         raise LoxRuntimeError(name, f"Undefined property '{name.lexeme}'.")
 
     def set(self, name, value):
@@ -145,6 +152,8 @@ def evaluate(expr, environment):
         return not is_truthy(right)
     if isinstance(expr, Variable):
         return environment.get(expr.name, expr.depth)
+    if isinstance(expr, This):
+        return environment.get(expr.keyword, expr.depth)
     if isinstance(expr, Assign):
         value = evaluate(expr.value, environment)
         environment.assign(expr.name, expr.depth, value)
