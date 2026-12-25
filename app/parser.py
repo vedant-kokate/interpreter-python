@@ -20,18 +20,20 @@ class Parser:
     def parse_program(self):
         """Parse a list of statements, for the run command."""
         statements = []
-        while self.tokens[self.current].type != "EOF":
+        while not self.check("EOF"):
             statements.append(self.declaration())
         return statements
 
     def declaration(self):
         if self.match("VAR"):
-            name = self.consume("IDENTIFIER", "Expect variable name.")
-            initializer = self.expression() if self.match("EQUAL") else None
-            self.consume("SEMICOLON", "Expect ';' after variable declaration.")
-            return Var(name, initializer)
-
+            return self.var_declaration()
         return self.statement()
+
+    def var_declaration(self):
+        name = self.consume("IDENTIFIER", "Expect variable name.")
+        initializer = self.expression() if self.match("EQUAL") else None
+        self.consume("SEMICOLON", "Expect ';' after variable declaration.")
+        return Var(name, initializer)
 
     def statement(self):
         if self.match("PRINT"):
@@ -44,7 +46,12 @@ class Parser:
             return self.if_statement()
         if self.match("WHILE"):
             return self.while_statement()
+        if self.match("FOR"):
+            return self.for_statement()
 
+        return self.expression_statement()
+
+    def expression_statement(self):
         expression = self.expression()
         self.consume("SEMICOLON", "Expect ';' after expression.")
         return Expression(expression)
@@ -64,10 +71,39 @@ class Parser:
         self.consume("RIGHT_PAREN", "Expect ')' after condition.")
         return While(condition, self.statement())
 
+    def for_statement(self):
+        """Parse a for loop into the equivalent while loop."""
+        self.consume("LEFT_PAREN", "Expect '(' after 'for'.")
+
+        if self.match("SEMICOLON"):
+            initializer = None
+        elif self.match("VAR"):
+            initializer = self.var_declaration()
+        else:
+            initializer = self.expression_statement()
+
+        condition = Literal(True)
+        if not self.check("SEMICOLON"):
+            condition = self.expression()
+        self.consume("SEMICOLON", "Expect ';' after loop condition.")
+
+        increment = None
+        if not self.check("RIGHT_PAREN"):
+            increment = self.expression()
+        self.consume("RIGHT_PAREN", "Expect ')' after for clauses.")
+
+        body = self.statement()
+        if increment is not None:
+            body = Block([body, Expression(increment)])
+        loop = While(condition, body)
+        if initializer is not None:
+            loop = Block([initializer, loop])
+        return loop
+
     def block(self):
         """Parse statements up to the closing brace; the opening one is consumed."""
         statements = []
-        while self.tokens[self.current].type not in ("RIGHT_BRACE", "EOF"):
+        while not self.check("RIGHT_BRACE", "EOF"):
             statements.append(self.declaration())
         self.consume("RIGHT_BRACE", "Expect '}' after block.")
         return statements
@@ -137,9 +173,13 @@ class Parser:
 
         raise ParseError(self.tokens[self.current], "Expect expression.")
 
+    def check(self, *types):
+        """Return whether the current token is one of the given types."""
+        return self.tokens[self.current].type in types
+
     def match(self, *types):
         """Consume the current token if it is one of the given types."""
-        if self.tokens[self.current].type in types:
+        if self.check(*types):
             self.current += 1
             return True
         return False
