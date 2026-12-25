@@ -1,7 +1,16 @@
+from app.callables import NATIVE_FUNCTIONS, NativeFunction
 from app.environment import Environment
 from app.errors import LoxRuntimeError
-from app.expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
+from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
 from app.stmt import Block, Expression, If, Print, Var, While
+
+
+def create_globals():
+    """Return a global scope containing the native functions."""
+    environment = Environment()
+    for name, function in NATIVE_FUNCTIONS.items():
+        environment.define(name, function)
+    return environment
 
 
 def execute(stmt, environment):
@@ -14,7 +23,7 @@ def execute(stmt, environment):
         value = None
         if stmt.initializer is not None:
             value = evaluate(stmt.initializer, environment)
-        environment.define(stmt.name, value)
+        environment.define(stmt.name.lexeme, value)
     elif isinstance(stmt, Block):
         scope = Environment(environment)
         for statement in stmt.statements:
@@ -56,10 +65,26 @@ def evaluate(expr, environment):
         if is_truthy(left) == (expr.operator.type == "OR"):
             return left
         return evaluate(expr.right, environment)
+    if isinstance(expr, Call):
+        return evaluate_call(expr, environment)
     if isinstance(expr, Binary):
         return evaluate_binary(expr, environment)
 
     raise TypeError(f"Unknown expression: {expr!r}")
+
+
+def evaluate_call(expr, environment):
+    callee = evaluate(expr.callee, environment)
+    arguments = [evaluate(argument, environment) for argument in expr.arguments]
+
+    if not isinstance(callee, NativeFunction):
+        raise LoxRuntimeError(expr.paren, "Can only call functions and classes.")
+    if len(arguments) != callee.arity:
+        raise LoxRuntimeError(
+            expr.paren,
+            f"Expected {callee.arity} arguments but got {len(arguments)}.",
+        )
+    return callee.call(arguments)
 
 
 def evaluate_binary(expr, environment):
@@ -133,4 +158,4 @@ def stringify(value):
         # Lox prints whole numbers without a decimal point.
         text = str(value)
         return text[:-2] if text.endswith(".0") else text
-    return value
+    return str(value)

@@ -9,7 +9,7 @@ class Environment:
         self.enclosing = enclosing
 
     def define(self, name, value):
-        self.values[name.lexeme] = value
+        self.values[name] = value
 
     def get(self, name):
         return self.scope_of(name).values[name.lexeme]

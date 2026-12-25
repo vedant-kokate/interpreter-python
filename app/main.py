@@ -1,9 +1,8 @@
 import sys
 
-from app.environment import Environment
 from app.errors import LoxRuntimeError
 from app.expr import to_string
-from app.interpreter import evaluate, execute, stringify
+from app.interpreter import create_globals, evaluate, execute, stringify
 from app.parser import ParseError, Parser
 from app.scanner import scan
 
@@ -52,7 +51,7 @@ def main():
         print(to_string(expression))
         return
 
-    environment = Environment()
+    environment = create_globals()
     try:
         if command == "run":
             for statement in statements:

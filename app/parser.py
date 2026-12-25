@@ -1,5 +1,7 @@
-from app.expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
+from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
 from app.stmt import Block, Expression, If, Print, Var, While
+
+MAX_ARGUMENTS = 255
 
 
 class ParseError(Exception):
@@ -153,7 +155,29 @@ class Parser:
         if self.match("BANG", "MINUS"):
             operator = self.previous()
             return Unary(operator, self.unary())
-        return self.primary()
+        return self.call()
+
+    def call(self):
+        expression = self.primary()
+        while self.match("LEFT_PAREN"):
+            arguments = self.arguments()
+            paren = self.consume("RIGHT_PAREN", "Expect ')' after arguments.")
+            expression = Call(expression, paren, arguments)
+        return expression
+
+    def arguments(self):
+        if self.check("RIGHT_PAREN"):
+            return []
+
+        arguments = [self.expression()]
+        while self.match("COMMA"):
+            if len(arguments) >= MAX_ARGUMENTS:
+                raise ParseError(
+                    self.tokens[self.current],
+                    f"Can't have more than {MAX_ARGUMENTS} arguments.",
+                )
+            arguments.append(self.expression())
+        return arguments
 
     def primary(self):
         if self.match("FALSE"):

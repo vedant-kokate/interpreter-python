@@ -47,7 +47,14 @@ class Logical:
     right: Expr
 
 
-Expr = Union[Literal, Grouping, Unary, Binary, Variable, Assign, Logical]
+@dataclass
+class Call:
+    callee: Expr
+    paren: Token
+    arguments: list[Expr]
+
+
+Expr = Union[Literal, Grouping, Unary, Binary, Variable, Assign, Logical, Call]
 
 
 def to_string(expr):
@@ -70,5 +77,8 @@ def to_string(expr):
         return expr.name.lexeme
     if isinstance(expr, Assign):
         return f"(= {expr.name.lexeme} {to_string(expr.value)})"
+    if isinstance(expr, Call):
+        parts = [to_string(part) for part in [expr.callee, *expr.arguments]]
+        return f"(call {' '.join(parts)})"
 
     raise TypeError(f"Unknown expression: {expr!r}")
