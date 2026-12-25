@@ -54,4 +54,9 @@ class Return:
     value: Expr | None
 
 
-Stmt = Union[Expression, Print, Var, Block, If, While, Function, Return]
+@dataclass
+class Class:
+    name: Token
+
+
+Stmt = Union[Expression, Print, Var, Block, If, While, Function, Return, Class]

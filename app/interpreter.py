@@ -2,7 +2,7 @@ from app.callables import NATIVE_FUNCTIONS, NativeFunction
 from app.environment import Environment
 from app.errors import LoxRuntimeError
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, Function, If, Print, Return, Var, While
+from app.stmt import Block, Class, Expression, Function, If, Print, Return, Var, While
 
 
 class ReturnSignal(Exception):
@@ -34,6 +34,14 @@ class LoxFunction:
 
     def __str__(self):
         return f"<fn {self.declaration.name.lexeme}>"
+
+
+class LoxClass:
+    def __init__(self, name):
+        self.name = name
+
+    def __str__(self):
+        return self.name
 
 
 def create_globals():
@@ -69,6 +77,8 @@ def execute(stmt, environment):
             execute(stmt.body, environment)
     elif isinstance(stmt, Function):
         environment.define(stmt.name.lexeme, LoxFunction(stmt, environment))
+    elif isinstance(stmt, Class):
+        environment.define(stmt.name.lexeme, LoxClass(stmt.name.lexeme))
     elif isinstance(stmt, Return):
         value = None
         if stmt.value is not None:

@@ -1,6 +1,6 @@
 from app.errors import ParseError
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, Function, If, Print, Return, Var, While
+from app.stmt import Block, Class, Expression, Function, If, Print, Return, Var, While
 
 
 class Resolver:
@@ -45,6 +45,9 @@ class Resolver:
             self.declare(stmt.name)
             self.define(stmt.name)
             self.resolve_function(stmt)
+        elif isinstance(stmt, Class):
+            self.declare(stmt.name)
+            self.define(stmt.name)
         elif isinstance(stmt, Return):
             if not self.in_function:
                 raise ParseError(stmt.keyword, "Can't return from top-level code.")

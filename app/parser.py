@@ -1,6 +1,6 @@
 from app.errors import ParseError
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, Function, If, Print, Return, Var, While
+from app.stmt import Block, Class, Expression, Function, If, Print, Return, Var, While
 
 MAX_ARGUMENTS = 255
 
@@ -26,7 +26,15 @@ class Parser:
             return self.var_declaration()
         if self.match("FUN"):
             return self.function("function")
+        if self.match("CLASS"):
+            return self.class_declaration()
         return self.statement()
+
+    def class_declaration(self):
+        name = self.consume("IDENTIFIER", "Expect class name.")
+        self.consume("LEFT_BRACE", "Expect '{' before class body.")
+        self.consume("RIGHT_BRACE", "Expect '}' after class body.")
+        return Class(name)
 
     def function(self, kind):
         name = self.consume("IDENTIFIER", f"Expect {kind} name.")
