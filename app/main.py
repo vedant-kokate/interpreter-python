@@ -1,7 +1,7 @@
 import sys
 
 from app.expr import to_string
-from app.interpreter import evaluate, stringify
+from app.interpreter import LoxRuntimeError, evaluate, stringify
 from app.parser import ParseError, Parser
 from app.scanner import scan
 
@@ -44,8 +44,14 @@ def main():
 
     if command == "parse":
         print(to_string(expression))
-    else:
-        print(stringify(evaluate(expression)))
+        return
+
+    try:
+        value = evaluate(expression)
+    except LoxRuntimeError as error:
+        print(error, file=sys.stderr)
+        exit(70)
+    print(stringify(value))
 
 
 if __name__ == "__main__":

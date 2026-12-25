@@ -1,6 +1,11 @@
 from app.expr import Binary, Grouping, Literal, Unary
 
 
+class LoxRuntimeError(Exception):
+    def __init__(self, token, message):
+        super().__init__(f"{message}\n[line {token.line}]")
+
+
 def evaluate(expr):
     """Return the value of a syntax tree."""
     if isinstance(expr, Literal):
@@ -10,6 +15,9 @@ def evaluate(expr):
     if isinstance(expr, Unary):
         right = evaluate(expr.right)
         if expr.operator.type == "MINUS":
+            # Every Lox number is a float, so this also rejects booleans.
+            if not isinstance(right, float):
+                raise LoxRuntimeError(expr.operator, "Operand must be a number.")
             return -right
         return not is_truthy(right)
     if isinstance(expr, Binary):
