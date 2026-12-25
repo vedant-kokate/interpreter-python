@@ -1,4 +1,4 @@
-from app.expr import Grouping, Literal, Unary
+from app.expr import Binary, Grouping, Literal, Unary
 
 
 def evaluate(expr):
@@ -12,8 +12,27 @@ def evaluate(expr):
         if expr.operator.type == "MINUS":
             return -right
         return not is_truthy(right)
+    if isinstance(expr, Binary):
+        return evaluate_binary(expr)
 
-    raise NotImplementedError(f"Cannot evaluate {type(expr).__name__} yet")
+    raise TypeError(f"Unknown expression: {expr!r}")
+
+
+def evaluate_binary(expr):
+    left = evaluate(expr.left)
+    right = evaluate(expr.right)
+    operator = expr.operator.type
+
+    if operator == "STAR":
+        return left * right
+    if operator == "SLASH":
+        return left / right
+    if operator == "PLUS":
+        return left + right
+    if operator == "MINUS":
+        return left - right
+
+    raise NotImplementedError(f"Cannot evaluate {expr.operator.lexeme} yet")
 
 
 def is_truthy(value):
