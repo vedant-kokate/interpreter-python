@@ -35,4 +35,10 @@ class If:
     else_branch: Stmt | None
 
 
-Stmt = Union[Expression, Print, Var, Block, If]
+@dataclass
+class While:
+    condition: Expr
+    body: Stmt
+
+
+Stmt = Union[Expression, Print, Var, Block, If, While]

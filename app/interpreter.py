@@ -1,7 +1,7 @@
 from app.environment import Environment
 from app.errors import LoxRuntimeError
 from app.expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, If, Print, Var
+from app.stmt import Block, Expression, If, Print, Var, While
 
 
 def execute(stmt, environment):
@@ -24,6 +24,9 @@ def execute(stmt, environment):
             execute(stmt.then_branch, environment)
         elif stmt.else_branch is not None:
             execute(stmt.else_branch, environment)
+    elif isinstance(stmt, While):
+        while is_truthy(evaluate(stmt.condition, environment)):
+            execute(stmt.body, environment)
     else:
         raise TypeError(f"Unknown statement: {stmt!r}")
 
