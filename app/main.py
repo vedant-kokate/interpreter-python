@@ -19,11 +19,19 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    # TODO: Uncomment the code below to pass the first stage
-    if file_contents:
-        raise NotImplementedError("Scanner not implemented")
-    else:
-        print("EOF  null") # Placeholder, replace this line when implementing the scanner
+    token_types = {
+        "(": "LEFT_PAREN",
+        ")": "RIGHT_PAREN",
+    }
+
+    for character in file_contents:
+        if character.isspace():
+            continue
+        if character not in token_types:
+            raise NotImplementedError(f"Scanner does not support {character!r}")
+        print(f"{token_types[character]} {character} null")
+
+    print("EOF  null")
 
 
 if __name__ == "__main__":
