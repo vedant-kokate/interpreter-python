@@ -34,6 +34,10 @@ def main():
         "==": "EQUAL_EQUAL",
         "!": "BANG",
         "!=": "BANG_EQUAL",
+        "<": "LESS",
+        "<=": "LESS_EQUAL",
+        ">": "GREATER",
+        ">=": "GREATER_EQUAL",
     }
 
     line = 1
