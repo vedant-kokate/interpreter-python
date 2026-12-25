@@ -3,6 +3,7 @@ import sys
 
 # A "." only belongs to the number if a digit follows it.
 NUMBER_PATTERN = re.compile(r"[0-9]+(\.[0-9]+)?")
+IDENTIFIER_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def main():
@@ -75,6 +76,12 @@ def main():
         if number:
             print(f"NUMBER {number.group()} {float(number.group())}")
             position = number.end()
+            continue
+
+        identifier = IDENTIFIER_PATTERN.match(file_contents, position)
+        if identifier:
+            print(f"IDENTIFIER {identifier.group()} null")
+            position = identifier.end()
             continue
 
         # Prefer the longest match, so "==" is one token rather than two.
