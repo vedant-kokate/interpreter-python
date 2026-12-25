@@ -1,4 +1,4 @@
-from app.expr import Literal
+from app.expr import Grouping, Literal
 
 
 class ParseError(Exception):
@@ -27,6 +27,10 @@ class Parser:
             return Literal(None)
         if self.match("NUMBER", "STRING"):
             return Literal(self.previous().literal)
+        if self.match("LEFT_PAREN"):
+            expression = self.expression()
+            self.consume("RIGHT_PAREN", "Expect ')' after expression.")
+            return Grouping(expression)
 
         raise ParseError(self.tokens[self.current], "Expect expression.")
 
@@ -36,6 +40,11 @@ class Parser:
             self.current += 1
             return True
         return False
+
+    def consume(self, token_type, message):
+        """Consume the current token, which must be of the given type."""
+        if not self.match(token_type):
+            raise ParseError(self.tokens[self.current], message)
 
     def previous(self):
         """Return the most recently consumed token."""
