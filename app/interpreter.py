@@ -1,9 +1,20 @@
 from app.expr import Binary, Grouping, Literal, Unary
+from app.stmt import Expression, Print
 
 
 class LoxRuntimeError(Exception):
     def __init__(self, token, message):
         super().__init__(f"{message}\n[line {token.line}]")
+
+
+def execute(stmt):
+    """Run a statement."""
+    if isinstance(stmt, Print):
+        print(stringify(evaluate(stmt.expression)))
+    elif isinstance(stmt, Expression):
+        evaluate(stmt.expression)
+    else:
+        raise TypeError(f"Unknown statement: {stmt!r}")
 
 
 def evaluate(expr):

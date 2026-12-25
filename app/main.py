@@ -1,7 +1,7 @@
 import sys
 
 from app.expr import to_string
-from app.interpreter import LoxRuntimeError, evaluate, stringify
+from app.interpreter import LoxRuntimeError, evaluate, execute, stringify
 from app.parser import ParseError, Parser
 from app.scanner import scan
 
@@ -9,7 +9,7 @@ from app.scanner import scan
 def main():
     if len(sys.argv) < 3:
         print(
-            "Usage: ./your_program.sh <tokenize|parse|evaluate> <filename>",
+            "Usage: ./your_program.sh <tokenize|parse|evaluate|run> <filename>",
             file=sys.stderr,
         )
         exit(1)
@@ -17,7 +17,7 @@ def main():
     command = sys.argv[1]
     filename = sys.argv[2]
 
-    if command not in ("tokenize", "parse", "evaluate"):
+    if command not in ("tokenize", "parse", "evaluate", "run"):
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
 
@@ -36,8 +36,12 @@ def main():
     if command == "tokenize":
         return
 
+    parser = Parser(tokens)
     try:
-        expression = Parser(tokens).parse()
+        if command == "run":
+            statements = parser.parse_program()
+        else:
+            expression = parser.parse()
     except ParseError as error:
         print(error, file=sys.stderr)
         exit(65)
@@ -47,11 +51,14 @@ def main():
         return
 
     try:
-        value = evaluate(expression)
+        if command == "run":
+            for statement in statements:
+                execute(statement)
+        else:
+            print(stringify(evaluate(expression)))
     except LoxRuntimeError as error:
         print(error, file=sys.stderr)
         exit(70)
-    print(stringify(value))
 
 
 if __name__ == "__main__":

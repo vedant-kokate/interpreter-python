@@ -1,4 +1,5 @@
 from app.expr import Binary, Grouping, Literal, Unary
+from app.stmt import Expression, Print
 
 
 class ParseError(Exception):
@@ -13,7 +14,25 @@ class Parser:
         self.current = 0
 
     def parse(self):
+        """Parse a single expression, for the parse and evaluate commands."""
         return self.expression()
+
+    def parse_program(self):
+        """Parse a list of statements, for the run command."""
+        statements = []
+        while self.tokens[self.current].type != "EOF":
+            statements.append(self.statement())
+        return statements
+
+    def statement(self):
+        if self.match("PRINT"):
+            value = self.expression()
+            self.consume("SEMICOLON", "Expect ';' after value.")
+            return Print(value)
+
+        expression = self.expression()
+        self.consume("SEMICOLON", "Expect ';' after expression.")
+        return Expression(expression)
 
     def expression(self):
         return self.equality()
