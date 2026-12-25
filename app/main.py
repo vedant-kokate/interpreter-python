@@ -1,19 +1,23 @@
 import sys
 
 from app.expr import to_string
+from app.interpreter import evaluate, stringify
 from app.parser import ParseError, Parser
 from app.scanner import scan
 
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: ./your_program.sh <tokenize|parse> <filename>", file=sys.stderr)
+        print(
+            "Usage: ./your_program.sh <tokenize|parse|evaluate> <filename>",
+            file=sys.stderr,
+        )
         exit(1)
 
     command = sys.argv[1]
     filename = sys.argv[2]
 
-    if command not in ("tokenize", "parse"):
+    if command not in ("tokenize", "parse", "evaluate"):
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
 
@@ -29,13 +33,19 @@ def main():
     if had_error:
         exit(65)
 
+    if command == "tokenize":
+        return
+
+    try:
+        expression = Parser(tokens).parse()
+    except ParseError as error:
+        print(error, file=sys.stderr)
+        exit(65)
+
     if command == "parse":
-        try:
-            expression = Parser(tokens).parse()
-        except ParseError as error:
-            print(error, file=sys.stderr)
-            exit(65)
         print(to_string(expression))
+    else:
+        print(stringify(evaluate(expression)))
 
 
 if __name__ == "__main__":
