@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Union
 
+from app.scanner import Token
+
 
 @dataclass
 class Literal:
@@ -14,7 +16,13 @@ class Grouping:
     expression: Expr
 
 
-Expr = Union[Literal, Grouping]
+@dataclass
+class Unary:
+    operator: Token
+    right: Expr
+
+
+Expr = Union[Literal, Grouping, Unary]
 
 
 def to_string(expr):
@@ -27,5 +35,7 @@ def to_string(expr):
         return str(expr.value)
     if isinstance(expr, Grouping):
         return f"(group {to_string(expr.expression)})"
+    if isinstance(expr, Unary):
+        return f"({expr.operator.lexeme} {to_string(expr.right)})"
 
     raise TypeError(f"Unknown expression: {expr!r}")
