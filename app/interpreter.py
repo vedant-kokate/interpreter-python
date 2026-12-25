@@ -39,8 +39,17 @@ def evaluate_binary(expr):
         return left < right
     if operator == "LESS_EQUAL":
         return left <= right
+    if operator == "EQUAL_EQUAL":
+        return is_equal(left, right)
+    if operator == "BANG_EQUAL":
+        return not is_equal(left, right)
 
-    raise NotImplementedError(f"Cannot evaluate {expr.operator.lexeme} yet")
+    raise ValueError(f"Unknown binary operator: {expr.operator.lexeme}")
+
+
+def is_equal(left, right):
+    """Compare types too, because Python treats 1.0 and True as equal."""
+    return type(left) is type(right) and left == right
 
 
 def is_truthy(value):
