@@ -16,7 +16,12 @@ class Parser:
         return self.expression()
 
     def expression(self):
-        return self.term()
+        return self.comparison()
+
+    def comparison(self):
+        return self.binary(
+            self.term, "GREATER", "GREATER_EQUAL", "LESS", "LESS_EQUAL"
+        )
 
     def term(self):
         return self.binary(self.factor, "PLUS", "MINUS")
