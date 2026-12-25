@@ -31,6 +31,14 @@ def evaluate_binary(expr):
         return left + right
     if operator == "MINUS":
         return left - right
+    if operator == "GREATER":
+        return left > right
+    if operator == "GREATER_EQUAL":
+        return left >= right
+    if operator == "LESS":
+        return left < right
+    if operator == "LESS_EQUAL":
+        return left <= right
 
     raise NotImplementedError(f"Cannot evaluate {expr.operator.lexeme} yet")
 
