@@ -22,7 +22,14 @@ class Unary:
     right: Expr
 
 
-Expr = Union[Literal, Grouping, Unary]
+@dataclass
+class Binary:
+    left: Expr
+    operator: Token
+    right: Expr
+
+
+Expr = Union[Literal, Grouping, Unary, Binary]
 
 
 def to_string(expr):
@@ -37,5 +44,9 @@ def to_string(expr):
         return f"(group {to_string(expr.expression)})"
     if isinstance(expr, Unary):
         return f"({expr.operator.lexeme} {to_string(expr.right)})"
+    if isinstance(expr, Binary):
+        left = to_string(expr.left)
+        right = to_string(expr.right)
+        return f"({expr.operator.lexeme} {left} {right})"
 
     raise TypeError(f"Unknown expression: {expr!r}")

@@ -1,4 +1,4 @@
-from app.expr import Grouping, Literal, Unary
+from app.expr import Binary, Grouping, Literal, Unary
 
 
 class ParseError(Exception):
@@ -16,7 +16,14 @@ class Parser:
         return self.expression()
 
     def expression(self):
-        return self.unary()
+        return self.factor()
+
+    def factor(self):
+        expression = self.unary()
+        while self.match("STAR", "SLASH"):
+            operator = self.previous()
+            expression = Binary(expression, operator, self.unary())
+        return expression
 
     def unary(self):
         if self.match("BANG", "MINUS"):
