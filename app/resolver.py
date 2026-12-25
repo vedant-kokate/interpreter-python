@@ -14,6 +14,7 @@ class Resolver:
         # Local scopes, innermost last. Each maps a name to whether its
         # initializer has finished, so the variable is ready to use.
         self.scopes = []
+        self.in_function = False
 
     def resolve_all(self, statements):
         for statement in statements:
@@ -45,18 +46,23 @@ class Resolver:
             self.define(stmt.name)
             self.resolve_function(stmt)
         elif isinstance(stmt, Return):
+            if not self.in_function:
+                raise ParseError(stmt.keyword, "Can't return from top-level code.")
             if stmt.value is not None:
                 self.resolve_expression(stmt.value)
         else:
             raise TypeError(f"Unknown statement: {stmt!r}")
 
     def resolve_function(self, function):
+        enclosing_in_function = self.in_function
+        self.in_function = True
         self.scopes.append({})
         for parameter in function.parameters:
             self.declare(parameter)
             self.define(parameter)
         self.resolve_all(function.body)
         self.scopes.pop()
+        self.in_function = enclosing_in_function
 
     def resolve_expression(self, expr):
         if isinstance(expr, Literal):
