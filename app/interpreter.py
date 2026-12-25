@@ -37,8 +37,14 @@ def evaluate_binary(expr):
         check_numbers(expr.operator, left, right)
         return left / right
     if operator == "PLUS":
+        both_strings = isinstance(left, str) and isinstance(right, str)
+        if not both_strings and not (is_number(left) and is_number(right)):
+            raise LoxRuntimeError(
+                expr.operator, "Operands must be two numbers or two strings."
+            )
         return left + right
     if operator == "MINUS":
+        check_numbers(expr.operator, left, right)
         return left - right
     if operator == "GREATER":
         return left > right
