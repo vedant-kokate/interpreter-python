@@ -47,12 +47,16 @@ def evaluate_binary(expr):
         check_numbers(expr.operator, left, right)
         return left - right
     if operator == "GREATER":
+        check_numbers(expr.operator, left, right)
         return left > right
     if operator == "GREATER_EQUAL":
+        check_numbers(expr.operator, left, right)
         return left >= right
     if operator == "LESS":
+        check_numbers(expr.operator, left, right)
         return left < right
     if operator == "LESS_EQUAL":
+        check_numbers(expr.operator, left, right)
         return left <= right
     if operator == "EQUAL_EQUAL":
         return is_equal(left, right)
