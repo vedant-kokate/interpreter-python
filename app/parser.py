@@ -25,7 +25,7 @@ class Parser:
             return Literal(True)
         if self.match("NIL"):
             return Literal(None)
-        if self.match("NUMBER"):
+        if self.match("NUMBER", "STRING"):
             return Literal(self.previous().literal)
 
         raise ParseError(self.tokens[self.current], "Expect expression.")
