@@ -1,5 +1,16 @@
 from app.errors import ParseError
-from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
+from app.expr import (
+    Assign,
+    Binary,
+    Call,
+    Get,
+    Grouping,
+    Literal,
+    Logical,
+    Set,
+    Unary,
+    Variable,
+)
 from app.stmt import Block, Class, Expression, Function, If, Print, Return, Var, While
 
 MAX_ARGUMENTS = 255
@@ -153,9 +164,11 @@ class Parser:
         if self.match("EQUAL"):
             equals = self.previous()
             value = self.assignment()
-            if not isinstance(expression, Variable):
-                raise ParseError(equals, "Invalid assignment target.")
-            return Assign(expression.name, value)
+            if isinstance(expression, Variable):
+                return Assign(expression.name, value)
+            if isinstance(expression, Get):
+                return Set(expression.object, expression.name, value)
+            raise ParseError(equals, "Invalid assignment target.")
         return expression
 
     def logical_or(self):
@@ -194,11 +207,16 @@ class Parser:
 
     def call(self):
         expression = self.primary()
-        while self.match("LEFT_PAREN"):
-            arguments = self.arguments()
-            paren = self.consume("RIGHT_PAREN", "Expect ')' after arguments.")
-            expression = Call(expression, paren, arguments)
-        return expression
+        while True:
+            if self.match("LEFT_PAREN"):
+                arguments = self.arguments()
+                paren = self.consume("RIGHT_PAREN", "Expect ')' after arguments.")
+                expression = Call(expression, paren, arguments)
+            elif self.match("DOT"):
+                name = self.consume("IDENTIFIER", "Expect property name after '.'.")
+                expression = Get(expression, name)
+            else:
+                return expression
 
     def arguments(self):
         if self.check("RIGHT_PAREN"):

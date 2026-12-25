@@ -1,7 +1,18 @@
 from app.callables import NATIVE_FUNCTIONS, NativeFunction
 from app.environment import Environment
 from app.errors import LoxRuntimeError
-from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
+from app.expr import (
+    Assign,
+    Binary,
+    Call,
+    Get,
+    Grouping,
+    Literal,
+    Logical,
+    Set,
+    Unary,
+    Variable,
+)
 from app.stmt import Block, Class, Expression, Function, If, Print, Return, Var, While
 
 
@@ -53,6 +64,15 @@ class LoxClass:
 class LoxInstance:
     def __init__(self, lox_class):
         self.lox_class = lox_class
+        self.fields = {}
+
+    def get(self, name):
+        if name.lexeme not in self.fields:
+            raise LoxRuntimeError(name, f"Undefined property '{name.lexeme}'.")
+        return self.fields[name.lexeme]
+
+    def set(self, name, value):
+        self.fields[name.lexeme] = value
 
     def __str__(self):
         return f"{self.lox_class.name} instance"
@@ -129,6 +149,18 @@ def evaluate(expr, environment):
         return evaluate(expr.right, environment)
     if isinstance(expr, Call):
         return evaluate_call(expr, environment)
+    if isinstance(expr, Get):
+        target = evaluate(expr.object, environment)
+        if not isinstance(target, LoxInstance):
+            raise LoxRuntimeError(expr.name, "Only instances have properties.")
+        return target.get(expr.name)
+    if isinstance(expr, Set):
+        target = evaluate(expr.object, environment)
+        if not isinstance(target, LoxInstance):
+            raise LoxRuntimeError(expr.name, "Only instances have fields.")
+        value = evaluate(expr.value, environment)
+        target.set(expr.name, value)
+        return value
     if isinstance(expr, Binary):
         return evaluate_binary(expr, environment)
 

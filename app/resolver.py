@@ -1,5 +1,16 @@
 from app.errors import ParseError
-from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
+from app.expr import (
+    Assign,
+    Binary,
+    Call,
+    Get,
+    Grouping,
+    Literal,
+    Logical,
+    Set,
+    Unary,
+    Variable,
+)
 from app.stmt import Block, Class, Expression, Function, If, Print, Return, Var, While
 
 
@@ -90,6 +101,11 @@ class Resolver:
             self.resolve_expression(expr.callee)
             for argument in expr.arguments:
                 self.resolve_expression(argument)
+        elif isinstance(expr, Get):
+            self.resolve_expression(expr.object)
+        elif isinstance(expr, Set):
+            self.resolve_expression(expr.object)
+            self.resolve_expression(expr.value)
         else:
             raise TypeError(f"Unknown expression: {expr!r}")
 

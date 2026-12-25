@@ -56,7 +56,22 @@ class Call:
     arguments: list[Expr]
 
 
-Expr = Union[Literal, Grouping, Unary, Binary, Variable, Assign, Logical, Call]
+@dataclass
+class Get:
+    object: Expr
+    name: Token
+
+
+@dataclass
+class Set:
+    object: Expr
+    name: Token
+    value: Expr
+
+
+Expr = Union[
+    Literal, Grouping, Unary, Binary, Variable, Assign, Logical, Call, Get, Set
+]
 
 
 def to_string(expr):
@@ -82,5 +97,10 @@ def to_string(expr):
     if isinstance(expr, Call):
         parts = [to_string(part) for part in [expr.callee, *expr.arguments]]
         return f"(call {' '.join(parts)})"
+    if isinstance(expr, Get):
+        return f"(. {to_string(expr.object)} {expr.name.lexeme})"
+    if isinstance(expr, Set):
+        target = f"{to_string(expr.object)} {expr.name.lexeme}"
+        return f"(= {target} {to_string(expr.value)})"
 
     raise TypeError(f"Unknown expression: {expr!r}")
