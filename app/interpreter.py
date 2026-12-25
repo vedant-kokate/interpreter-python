@@ -1,6 +1,6 @@
 from app.environment import Environment
 from app.errors import LoxRuntimeError
-from app.expr import Assign, Binary, Grouping, Literal, Unary, Variable
+from app.expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
 from app.stmt import Block, Expression, If, Print, Var
 
 
@@ -47,6 +47,12 @@ def evaluate(expr, environment):
         value = evaluate(expr.value, environment)
         environment.assign(expr.name, value)
         return value
+    if isinstance(expr, Logical):
+        left = evaluate(expr.left, environment)
+        # Skip the right side when the left side already decides the result.
+        if is_truthy(left) == (expr.operator.type == "OR"):
+            return left
+        return evaluate(expr.right, environment)
     if isinstance(expr, Binary):
         return evaluate_binary(expr, environment)
 

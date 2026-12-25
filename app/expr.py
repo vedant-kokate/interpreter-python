@@ -40,7 +40,14 @@ class Assign:
     value: Expr
 
 
-Expr = Union[Literal, Grouping, Unary, Binary, Variable, Assign]
+@dataclass
+class Logical:
+    left: Expr
+    operator: Token
+    right: Expr
+
+
+Expr = Union[Literal, Grouping, Unary, Binary, Variable, Assign, Logical]
 
 
 def to_string(expr):
@@ -55,7 +62,7 @@ def to_string(expr):
         return f"(group {to_string(expr.expression)})"
     if isinstance(expr, Unary):
         return f"({expr.operator.lexeme} {to_string(expr.right)})"
-    if isinstance(expr, Binary):
+    if isinstance(expr, (Binary, Logical)):
         left = to_string(expr.left)
         right = to_string(expr.right)
         return f"({expr.operator.lexeme} {left} {right})"

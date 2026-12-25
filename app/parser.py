@@ -1,4 +1,4 @@
-from app.expr import Assign, Binary, Grouping, Literal, Unary, Variable
+from app.expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
 from app.stmt import Block, Expression, If, Print, Var
 
 
@@ -68,7 +68,7 @@ class Parser:
         return self.assignment()
 
     def assignment(self):
-        expression = self.equality()
+        expression = self.logical_or()
         if self.match("EQUAL"):
             equals = self.previous()
             value = self.assignment()
@@ -76,6 +76,12 @@ class Parser:
                 raise ParseError(equals, "Invalid assignment target.")
             return Assign(expression.name, value)
         return expression
+
+    def logical_or(self):
+        return self.binary(self.logical_and, "OR", node=Logical)
+
+    def logical_and(self):
+        return self.binary(self.equality, "AND", node=Logical)
 
     def equality(self):
         return self.binary(self.comparison, "BANG_EQUAL", "EQUAL_EQUAL")
@@ -91,12 +97,12 @@ class Parser:
     def factor(self):
         return self.binary(self.unary, "STAR", "SLASH")
 
-    def binary(self, operand, *operators):
+    def binary(self, operand, *operators, node=Binary):
         """Parse a left-associative chain of operands joined by the operators."""
         expression = operand()
         while self.match(*operators):
             operator = self.previous()
-            expression = Binary(expression, operator, operand())
+            expression = node(expression, operator, operand())
         return expression
 
     def unary(self):
