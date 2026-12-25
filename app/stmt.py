@@ -23,4 +23,9 @@ class Var:
     initializer: Expr | None
 
 
-Stmt = Union[Expression, Print, Var]
+@dataclass
+class Block:
+    statements: list[Stmt]
+
+
+Stmt = Union[Expression, Print, Var, Block]

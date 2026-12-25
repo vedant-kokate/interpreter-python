@@ -2,22 +2,26 @@ from app.errors import LoxRuntimeError
 
 
 class Environment:
-    """The variables that are currently defined, and their values."""
+    """The variables in one scope, linked to the scope that encloses it."""
 
-    def __init__(self):
+    def __init__(self, enclosing=None):
         self.values = {}
+        self.enclosing = enclosing
 
     def define(self, name, value):
         self.values[name.lexeme] = value
 
     def get(self, name):
-        self.check_defined(name)
-        return self.values[name.lexeme]
+        return self.scope_of(name).values[name.lexeme]
 
     def assign(self, name, value):
-        self.check_defined(name)
-        self.values[name.lexeme] = value
+        self.scope_of(name).values[name.lexeme] = value
 
-    def check_defined(self, name):
-        if name.lexeme not in self.values:
-            raise LoxRuntimeError(name, f"Undefined variable '{name.lexeme}'.")
+    def scope_of(self, name):
+        """Return the innermost scope that defines the variable."""
+        scope = self
+        while scope is not None:
+            if name.lexeme in scope.values:
+                return scope
+            scope = scope.enclosing
+        raise LoxRuntimeError(name, f"Undefined variable '{name.lexeme}'.")

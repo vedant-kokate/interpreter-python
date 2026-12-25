@@ -1,6 +1,7 @@
+from app.environment import Environment
 from app.errors import LoxRuntimeError
 from app.expr import Assign, Binary, Grouping, Literal, Unary, Variable
-from app.stmt import Expression, Print, Var
+from app.stmt import Block, Expression, Print, Var
 
 
 def execute(stmt, environment):
@@ -14,6 +15,10 @@ def execute(stmt, environment):
         if stmt.initializer is not None:
             value = evaluate(stmt.initializer, environment)
         environment.define(stmt.name, value)
+    elif isinstance(stmt, Block):
+        scope = Environment(environment)
+        for statement in stmt.statements:
+            execute(statement, scope)
     else:
         raise TypeError(f"Unknown statement: {stmt!r}")
 
