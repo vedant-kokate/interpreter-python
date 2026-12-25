@@ -1,5 +1,5 @@
 from app.expr import Assign, Binary, Grouping, Literal, Unary, Variable
-from app.stmt import Block, Expression, Print, Var
+from app.stmt import Block, Expression, If, Print, Var
 
 
 class ParseError(Exception):
@@ -40,10 +40,21 @@ class Parser:
             return Print(value)
         if self.match("LEFT_BRACE"):
             return Block(self.block())
+        if self.match("IF"):
+            return self.if_statement()
 
         expression = self.expression()
         self.consume("SEMICOLON", "Expect ';' after expression.")
         return Expression(expression)
+
+    def if_statement(self):
+        self.consume("LEFT_PAREN", "Expect '(' after 'if'.")
+        condition = self.expression()
+        self.consume("RIGHT_PAREN", "Expect ')' after if condition.")
+
+        then_branch = self.statement()
+        else_branch = self.statement() if self.match("ELSE") else None
+        return If(condition, then_branch, else_branch)
 
     def block(self):
         """Parse statements up to the closing brace; the opening one is consumed."""

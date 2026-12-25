@@ -28,4 +28,11 @@ class Block:
     statements: list[Stmt]
 
 
-Stmt = Union[Expression, Print, Var, Block]
+@dataclass
+class If:
+    condition: Expr
+    then_branch: Stmt
+    else_branch: Stmt | None
+
+
+Stmt = Union[Expression, Print, Var, Block, If]
