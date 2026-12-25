@@ -85,8 +85,13 @@ class Resolver:
             raise TypeError(f"Unknown expression: {expr!r}")
 
     def declare(self, name):
-        if self.scopes:
-            self.scopes[-1][name.lexeme] = False
+        if not self.scopes:
+            return  # Globals can be redeclared.
+        if name.lexeme in self.scopes[-1]:
+            raise ParseError(
+                name, "Already a variable with this name in this scope."
+            )
+        self.scopes[-1][name.lexeme] = False
 
     def define(self, name):
         if self.scopes:
