@@ -25,6 +25,8 @@ class Parser:
             return Literal(True)
         if self.match("NIL"):
             return Literal(None)
+        if self.match("NUMBER"):
+            return Literal(self.previous().literal)
 
         raise ParseError(self.tokens[self.current], "Expect expression.")
 
@@ -34,3 +36,7 @@ class Parser:
             self.current += 1
             return True
         return False
+
+    def previous(self):
+        """Return the most recently consumed token."""
+        return self.tokens[self.current - 1]
