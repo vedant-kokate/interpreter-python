@@ -16,7 +16,10 @@ class Parser:
         return self.expression()
 
     def expression(self):
-        return self.comparison()
+        return self.equality()
+
+    def equality(self):
+        return self.binary(self.comparison, "BANG_EQUAL", "EQUAL_EQUAL")
 
     def comparison(self):
         return self.binary(
