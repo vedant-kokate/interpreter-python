@@ -5,6 +5,25 @@ import sys
 NUMBER_PATTERN = re.compile(r"[0-9]+(\.[0-9]+)?")
 IDENTIFIER_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
+RESERVED_WORDS = {
+    "and",
+    "class",
+    "else",
+    "false",
+    "for",
+    "fun",
+    "if",
+    "nil",
+    "or",
+    "print",
+    "return",
+    "super",
+    "this",
+    "true",
+    "var",
+    "while",
+}
+
 
 def main():
     if len(sys.argv) < 3:
@@ -80,7 +99,9 @@ def main():
 
         identifier = IDENTIFIER_PATTERN.match(file_contents, position)
         if identifier:
-            print(f"IDENTIFIER {identifier.group()} null")
+            word = identifier.group()
+            token_type = word.upper() if word in RESERVED_WORDS else "IDENTIFIER"
+            print(f"{token_type} {word} null")
             position = identifier.end()
             continue
 
