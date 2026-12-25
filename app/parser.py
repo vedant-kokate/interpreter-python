@@ -1,5 +1,5 @@
-from app.expr import Binary, Grouping, Literal, Unary
-from app.stmt import Expression, Print
+from app.expr import Binary, Grouping, Literal, Unary, Variable
+from app.stmt import Expression, Print, Var
 
 
 class ParseError(Exception):
@@ -21,8 +21,17 @@ class Parser:
         """Parse a list of statements, for the run command."""
         statements = []
         while self.tokens[self.current].type != "EOF":
-            statements.append(self.statement())
+            statements.append(self.declaration())
         return statements
+
+    def declaration(self):
+        if self.match("VAR"):
+            name = self.consume("IDENTIFIER", "Expect variable name.")
+            initializer = self.expression() if self.match("EQUAL") else None
+            self.consume("SEMICOLON", "Expect ';' after variable declaration.")
+            return Var(name, initializer)
+
+        return self.statement()
 
     def statement(self):
         if self.match("PRINT"):
@@ -74,6 +83,8 @@ class Parser:
             return Literal(None)
         if self.match("NUMBER", "STRING"):
             return Literal(self.previous().literal)
+        if self.match("IDENTIFIER"):
+            return Variable(self.previous())
         if self.match("LEFT_PAREN"):
             expression = self.expression()
             self.consume("RIGHT_PAREN", "Expect ')' after expression.")
@@ -89,9 +100,10 @@ class Parser:
         return False
 
     def consume(self, token_type, message):
-        """Consume the current token, which must be of the given type."""
+        """Consume and return the current token, which must be of the given type."""
         if not self.match(token_type):
             raise ParseError(self.tokens[self.current], message)
+        return self.previous()
 
     def previous(self):
         """Return the most recently consumed token."""

@@ -1,44 +1,47 @@
-from app.expr import Binary, Grouping, Literal, Unary
-from app.stmt import Expression, Print
+from app.errors import LoxRuntimeError
+from app.expr import Binary, Grouping, Literal, Unary, Variable
+from app.stmt import Expression, Print, Var
 
 
-class LoxRuntimeError(Exception):
-    def __init__(self, token, message):
-        super().__init__(f"{message}\n[line {token.line}]")
-
-
-def execute(stmt):
+def execute(stmt, environment):
     """Run a statement."""
     if isinstance(stmt, Print):
-        print(stringify(evaluate(stmt.expression)))
+        print(stringify(evaluate(stmt.expression, environment)))
     elif isinstance(stmt, Expression):
-        evaluate(stmt.expression)
+        evaluate(stmt.expression, environment)
+    elif isinstance(stmt, Var):
+        value = None
+        if stmt.initializer is not None:
+            value = evaluate(stmt.initializer, environment)
+        environment.define(stmt.name, value)
     else:
         raise TypeError(f"Unknown statement: {stmt!r}")
 
 
-def evaluate(expr):
+def evaluate(expr, environment):
     """Return the value of a syntax tree."""
     if isinstance(expr, Literal):
         return expr.value
     if isinstance(expr, Grouping):
-        return evaluate(expr.expression)
+        return evaluate(expr.expression, environment)
     if isinstance(expr, Unary):
-        right = evaluate(expr.right)
+        right = evaluate(expr.right, environment)
         if expr.operator.type == "MINUS":
             if not is_number(right):
                 raise LoxRuntimeError(expr.operator, "Operand must be a number.")
             return -right
         return not is_truthy(right)
+    if isinstance(expr, Variable):
+        return environment.get(expr.name)
     if isinstance(expr, Binary):
-        return evaluate_binary(expr)
+        return evaluate_binary(expr, environment)
 
     raise TypeError(f"Unknown expression: {expr!r}")
 
 
-def evaluate_binary(expr):
-    left = evaluate(expr.left)
-    right = evaluate(expr.right)
+def evaluate_binary(expr, environment):
+    left = evaluate(expr.left, environment)
+    right = evaluate(expr.right, environment)
     operator = expr.operator.type
 
     if operator == "STAR":

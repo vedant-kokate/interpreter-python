@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Union
 
 from app.expr import Expr
+from app.scanner import Token
 
 
 @dataclass
@@ -16,4 +17,10 @@ class Print:
     expression: Expr
 
 
-Stmt = Union[Expression, Print]
+@dataclass
+class Var:
+    name: Token
+    initializer: Expr | None
+
+
+Stmt = Union[Expression, Print, Var]
