@@ -1,4 +1,4 @@
-from app.expr import Grouping, Literal
+from app.expr import Grouping, Literal, Unary
 
 
 def evaluate(expr):
@@ -7,8 +7,18 @@ def evaluate(expr):
         return expr.value
     if isinstance(expr, Grouping):
         return evaluate(expr.expression)
+    if isinstance(expr, Unary):
+        right = evaluate(expr.right)
+        if expr.operator.type == "MINUS":
+            return -right
+        return not is_truthy(right)
 
     raise NotImplementedError(f"Cannot evaluate {type(expr).__name__} yet")
+
+
+def is_truthy(value):
+    """Only false and nil are falsy in Lox, so 0 and "" are truthy."""
+    return value is not None and value is not False
 
 
 def stringify(value):
