@@ -28,27 +28,30 @@ class ReturnSignal(Exception):
 class LoxFunction:
     """A function declared in Lox code."""
 
-    def __init__(self, declaration, closure):
+    def __init__(self, declaration, closure, is_initializer=False):
         self.declaration = declaration
         self.closure = closure
+        self.is_initializer = is_initializer
         self.arity = len(declaration.parameters)
 
     def call(self, arguments):
         scope = Environment(self.closure)
         for parameter, argument in zip(self.declaration.parameters, arguments):
             scope.define(parameter.lexeme, argument)
+        result = None
         try:
             for statement in self.declaration.body:
                 execute(statement, scope)
         except ReturnSignal as signal:
-            return signal.value
-        return None
+            result = signal.value
+        # An initializer always returns its instance, even after a bare return.
+        return self.closure.values["this"] if self.is_initializer else result
 
     def bind(self, instance):
         """Return a copy of this method with "this" set to the instance."""
         scope = Environment(self.closure)
         scope.define("this", instance)
-        return LoxFunction(self.declaration, scope)
+        return LoxFunction(self.declaration, scope, self.is_initializer)
 
     def __str__(self):
         return f"<fn {self.declaration.name.lexeme}>"
@@ -60,10 +63,14 @@ class LoxClass:
     def __init__(self, name, methods):
         self.name = name
         self.methods = methods
-        self.arity = 0
+        self.initializer = methods.get("init")
+        self.arity = self.initializer.arity if self.initializer else 0
 
     def call(self, arguments):
-        return LoxInstance(self)
+        instance = LoxInstance(self)
+        if self.initializer:
+            self.initializer.bind(instance).call(arguments)
+        return instance
 
     def __str__(self):
         return self.name
@@ -124,7 +131,9 @@ def execute(stmt, environment):
         environment.define(stmt.name.lexeme, LoxFunction(stmt, environment))
     elif isinstance(stmt, Class):
         methods = {
-            method.name.lexeme: LoxFunction(method, environment)
+            method.name.lexeme: LoxFunction(
+                method, environment, is_initializer=method.name.lexeme == "init"
+            )
             for method in stmt.methods
         }
         environment.define(stmt.name.lexeme, LoxClass(stmt.name.lexeme, methods))

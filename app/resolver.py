@@ -26,7 +26,7 @@ class Resolver:
         # Local scopes, innermost last. Each maps a name to whether its
         # initializer has finished, so the variable is ready to use.
         self.scopes = []
-        self.in_function = False
+        self.function_kind = None  # "function", "method" or "initializer".
         self.in_class = False
 
     def resolve_all(self, statements):
@@ -57,15 +57,19 @@ class Resolver:
             # Define the name first, so the function can call itself.
             self.declare(stmt.name)
             self.define(stmt.name)
-            self.resolve_function(stmt)
+            self.resolve_function(stmt, "function")
         elif isinstance(stmt, Class):
             self.declare(stmt.name)
             self.define(stmt.name)
             self.resolve_methods(stmt.methods)
         elif isinstance(stmt, Return):
-            if not self.in_function:
+            if self.function_kind is None:
                 raise ParseError(stmt.keyword, "Can't return from top-level code.")
             if stmt.value is not None:
+                if self.function_kind == "initializer":
+                    raise ParseError(
+                        stmt.keyword, "Can't return a value from an initializer."
+                    )
                 self.resolve_expression(stmt.value)
         else:
             raise TypeError(f"Unknown statement: {stmt!r}")
@@ -76,20 +80,21 @@ class Resolver:
         # Matches the scope that LoxFunction.bind creates around a method.
         self.scopes.append({"this": True})
         for method in methods:
-            self.resolve_function(method)
+            kind = "initializer" if method.name.lexeme == "init" else "method"
+            self.resolve_function(method, kind)
         self.scopes.pop()
         self.in_class = enclosing_in_class
 
-    def resolve_function(self, function):
-        enclosing_in_function = self.in_function
-        self.in_function = True
+    def resolve_function(self, function, kind):
+        enclosing_kind = self.function_kind
+        self.function_kind = kind
         self.scopes.append({})
         for parameter in function.parameters:
             self.declare(parameter)
             self.define(parameter)
         self.resolve_all(function.body)
         self.scopes.pop()
-        self.in_function = enclosing_in_function
+        self.function_kind = enclosing_kind
 
     def resolve_expression(self, expr):
         if isinstance(expr, Literal):
