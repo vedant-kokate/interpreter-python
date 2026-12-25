@@ -52,6 +52,21 @@ def main():
                 position += 1
             continue
 
+        if file_contents[position] == '"':
+            end = file_contents.find('"', position + 1)
+            if end == -1:
+                # Like the book, report the line where scanning stopped (end of file).
+                line += file_contents.count("\n", position)
+                print(f"[line {line}] Error: Unterminated string.", file=sys.stderr)
+                had_error = True
+                break
+
+            literal = file_contents[position + 1 : end]
+            print(f'STRING "{literal}" {literal}')
+            line += literal.count("\n")
+            position = end + 1
+            continue
+
         # Prefer the longest match, so "==" is one token rather than two.
         lexeme = file_contents[position : position + 2]
         if lexeme not in token_types:
