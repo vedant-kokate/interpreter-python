@@ -30,24 +30,33 @@ def main():
         "+": "PLUS",
         ";": "SEMICOLON",
         "*": "STAR",
+        "=": "EQUAL",
+        "==": "EQUAL_EQUAL",
     }
 
     line = 1
     had_error = False
+    position = 0
 
-    for character in file_contents:
-        if character == "\n":
+    while position < len(file_contents):
+        # Prefer the longest match, so "==" is one token rather than two.
+        lexeme = file_contents[position : position + 2]
+        if lexeme not in token_types:
+            lexeme = file_contents[position]
+        position += len(lexeme)
+
+        if lexeme == "\n":
             line += 1
-        if character.isspace():
+        if lexeme.isspace():
             continue
-        if character not in token_types:
+        if lexeme not in token_types:
             print(
-                f"[line {line}] Error: Unexpected character: {character}",
+                f"[line {line}] Error: Unexpected character: {lexeme}",
                 file=sys.stderr,
             )
             had_error = True
             continue
-        print(f"{token_types[character]} {character} null")
+        print(f"{token_types[lexeme]} {lexeme} null")
 
     print("EOF  null")
 
