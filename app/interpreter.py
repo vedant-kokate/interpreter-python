@@ -50,8 +50,9 @@ class LoxFunction:
 class LoxClass:
     """A class declared in Lox code. Calling it creates an instance."""
 
-    def __init__(self, name):
+    def __init__(self, name, methods):
         self.name = name
+        self.methods = methods
         self.arity = 0
 
     def call(self, arguments):
@@ -67,9 +68,12 @@ class LoxInstance:
         self.fields = {}
 
     def get(self, name):
-        if name.lexeme not in self.fields:
-            raise LoxRuntimeError(name, f"Undefined property '{name.lexeme}'.")
-        return self.fields[name.lexeme]
+        """Return a field, or a method if there is no field with that name."""
+        if name.lexeme in self.fields:
+            return self.fields[name.lexeme]
+        if name.lexeme in self.lox_class.methods:
+            return self.lox_class.methods[name.lexeme]
+        raise LoxRuntimeError(name, f"Undefined property '{name.lexeme}'.")
 
     def set(self, name, value):
         self.fields[name.lexeme] = value
@@ -112,7 +116,11 @@ def execute(stmt, environment):
     elif isinstance(stmt, Function):
         environment.define(stmt.name.lexeme, LoxFunction(stmt, environment))
     elif isinstance(stmt, Class):
-        environment.define(stmt.name.lexeme, LoxClass(stmt.name.lexeme))
+        methods = {
+            method.name.lexeme: LoxFunction(method, environment)
+            for method in stmt.methods
+        }
+        environment.define(stmt.name.lexeme, LoxClass(stmt.name.lexeme, methods))
     elif isinstance(stmt, Return):
         value = None
         if stmt.value is not None:

@@ -57,6 +57,7 @@ class Return:
 @dataclass
 class Class:
     name: Token
+    methods: list[Function]
 
 
 Stmt = Union[Expression, Print, Var, Block, If, While, Function, Return, Class]

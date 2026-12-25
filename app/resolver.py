@@ -59,6 +59,8 @@ class Resolver:
         elif isinstance(stmt, Class):
             self.declare(stmt.name)
             self.define(stmt.name)
+            for method in stmt.methods:
+                self.resolve_function(method)
         elif isinstance(stmt, Return):
             if not self.in_function:
                 raise ParseError(stmt.keyword, "Can't return from top-level code.")
