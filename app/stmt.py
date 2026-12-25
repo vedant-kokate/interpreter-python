@@ -41,4 +41,11 @@ class While:
     body: Stmt
 
 
-Stmt = Union[Expression, Print, Var, Block, If, While]
+@dataclass
+class Function:
+    name: Token
+    parameters: list[Token]
+    body: list[Stmt]
+
+
+Stmt = Union[Expression, Print, Var, Block, If, While, Function]

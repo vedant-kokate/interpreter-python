@@ -2,7 +2,26 @@ from app.callables import NATIVE_FUNCTIONS, NativeFunction
 from app.environment import Environment
 from app.errors import LoxRuntimeError
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, If, Print, Var, While
+from app.stmt import Block, Expression, Function, If, Print, Var, While
+
+
+class LoxFunction:
+    """A function declared in Lox code."""
+
+    def __init__(self, declaration, closure):
+        self.declaration = declaration
+        self.closure = closure
+        self.arity = len(declaration.parameters)
+
+    def call(self, arguments):
+        scope = Environment(self.closure)
+        for parameter, argument in zip(self.declaration.parameters, arguments):
+            scope.define(parameter.lexeme, argument)
+        for statement in self.declaration.body:
+            execute(statement, scope)
+
+    def __str__(self):
+        return f"<fn {self.declaration.name.lexeme}>"
 
 
 def create_globals():
@@ -36,6 +55,8 @@ def execute(stmt, environment):
     elif isinstance(stmt, While):
         while is_truthy(evaluate(stmt.condition, environment)):
             execute(stmt.body, environment)
+    elif isinstance(stmt, Function):
+        environment.define(stmt.name.lexeme, LoxFunction(stmt, environment))
     else:
         raise TypeError(f"Unknown statement: {stmt!r}")
 
@@ -77,7 +98,7 @@ def evaluate_call(expr, environment):
     callee = evaluate(expr.callee, environment)
     arguments = [evaluate(argument, environment) for argument in expr.arguments]
 
-    if not isinstance(callee, NativeFunction):
+    if not isinstance(callee, (LoxFunction, NativeFunction)):
         raise LoxRuntimeError(expr.paren, "Can only call functions and classes.")
     if len(arguments) != callee.arity:
         raise LoxRuntimeError(

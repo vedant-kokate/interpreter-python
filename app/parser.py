@@ -1,5 +1,5 @@
 from app.expr import Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable
-from app.stmt import Block, Expression, If, Print, Var, While
+from app.stmt import Block, Expression, Function, If, Print, Var, While
 
 MAX_ARGUMENTS = 255
 
@@ -29,7 +29,31 @@ class Parser:
     def declaration(self):
         if self.match("VAR"):
             return self.var_declaration()
+        if self.match("FUN"):
+            return self.function("function")
         return self.statement()
+
+    def function(self, kind):
+        name = self.consume("IDENTIFIER", f"Expect {kind} name.")
+        self.consume("LEFT_PAREN", f"Expect '(' after {kind} name.")
+        parameters = self.parameters()
+        self.consume("RIGHT_PAREN", "Expect ')' after parameters.")
+        self.consume("LEFT_BRACE", f"Expect '{{' before {kind} body.")
+        return Function(name, parameters, self.block())
+
+    def parameters(self):
+        if self.check("RIGHT_PAREN"):
+            return []
+
+        parameters = [self.consume("IDENTIFIER", "Expect parameter name.")]
+        while self.match("COMMA"):
+            if len(parameters) >= MAX_ARGUMENTS:
+                raise ParseError(
+                    self.tokens[self.current],
+                    f"Can't have more than {MAX_ARGUMENTS} parameters.",
+                )
+            parameters.append(self.consume("IDENTIFIER", "Expect parameter name."))
+        return parameters
 
     def var_declaration(self):
         name = self.consume("IDENTIFIER", "Expect variable name.")

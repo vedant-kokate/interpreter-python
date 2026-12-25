@@ -6,6 +6,9 @@ from app.interpreter import create_globals, evaluate, execute, stringify
 from app.parser import ParseError, Parser
 from app.scanner import scan
 
+# Each Lox call uses several Python calls, so the default of 1000 is too low.
+RECURSION_LIMIT = 10_000
+
 
 def main():
     if len(sys.argv) < 3:
@@ -51,6 +54,7 @@ def main():
         print(to_string(expression))
         return
 
+    sys.setrecursionlimit(RECURSION_LIMIT)
     environment = create_globals()
     try:
         if command == "run":
