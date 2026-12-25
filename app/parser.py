@@ -16,13 +16,20 @@ class Parser:
         return self.expression()
 
     def expression(self):
-        return self.factor()
+        return self.term()
+
+    def term(self):
+        return self.binary(self.factor, "PLUS", "MINUS")
 
     def factor(self):
-        expression = self.unary()
-        while self.match("STAR", "SLASH"):
+        return self.binary(self.unary, "STAR", "SLASH")
+
+    def binary(self, operand, *operators):
+        """Parse a left-associative chain of operands joined by the operators."""
+        expression = operand()
+        while self.match(*operators):
             operator = self.previous()
-            expression = Binary(expression, operator, self.unary())
+            expression = Binary(expression, operator, operand())
         return expression
 
     def unary(self):
