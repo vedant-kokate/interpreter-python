@@ -37,11 +37,25 @@ class LoxFunction:
 
 
 class LoxClass:
+    """A class declared in Lox code. Calling it creates an instance."""
+
     def __init__(self, name):
         self.name = name
+        self.arity = 0
+
+    def call(self, arguments):
+        return LoxInstance(self)
 
     def __str__(self):
         return self.name
+
+
+class LoxInstance:
+    def __init__(self, lox_class):
+        self.lox_class = lox_class
+
+    def __str__(self):
+        return f"{self.lox_class.name} instance"
 
 
 def create_globals():
@@ -125,7 +139,7 @@ def evaluate_call(expr, environment):
     callee = evaluate(expr.callee, environment)
     arguments = [evaluate(argument, environment) for argument in expr.arguments]
 
-    if not isinstance(callee, (LoxFunction, NativeFunction)):
+    if not isinstance(callee, (LoxClass, LoxFunction, NativeFunction)):
         raise LoxRuntimeError(expr.paren, "Can only call functions and classes.")
     if len(arguments) != callee.arity:
         raise LoxRuntimeError(
