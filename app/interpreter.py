@@ -1,10 +1,12 @@
-from app.expr import Literal
+from app.expr import Grouping, Literal
 
 
 def evaluate(expr):
     """Return the value of a syntax tree."""
     if isinstance(expr, Literal):
         return expr.value
+    if isinstance(expr, Grouping):
+        return evaluate(expr.expression)
 
     raise NotImplementedError(f"Cannot evaluate {type(expr).__name__} yet")
 
