@@ -20,13 +20,14 @@ class Environment:
 
     def scope_of(self, name, depth):
         """Return the scope the resolver chose; a depth of None means global."""
-        if depth is None:
-            scope = self.globals
-        else:
-            scope = self
-            for _ in range(depth):
-                scope = scope.enclosing
-
+        scope = self.globals if depth is None else self.ancestor(depth)
         if name.lexeme not in scope.values:
             raise LoxRuntimeError(name, f"Undefined variable '{name.lexeme}'.")
+        return scope
+
+    def ancestor(self, depth):
+        """Return the scope that is the given number of levels out."""
+        scope = self
+        for _ in range(depth):
+            scope = scope.enclosing
         return scope

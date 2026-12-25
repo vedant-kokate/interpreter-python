@@ -8,6 +8,7 @@ from app.expr import (
     Literal,
     Logical,
     Set,
+    Super,
     This,
     Unary,
     Variable,
@@ -254,6 +255,11 @@ class Parser:
             return Variable(self.previous())
         if self.match("THIS"):
             return This(self.previous())
+        if self.match("SUPER"):
+            keyword = self.previous()
+            self.consume("DOT", "Expect '.' after 'super'.")
+            method = self.consume("IDENTIFIER", "Expect superclass method name.")
+            return Super(keyword, method)
         if self.match("LEFT_PAREN"):
             expression = self.expression()
             self.consume("RIGHT_PAREN", "Expect ')' after expression.")

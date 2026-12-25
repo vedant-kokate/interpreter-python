@@ -75,8 +75,26 @@ class This:
     depth: int | None = None  # Set by the resolver.
 
 
+@dataclass
+class Super:
+    keyword: Token
+    method: Token
+    depth: int | None = None  # Set by the resolver.
+
+
 Expr = Union[
-    Literal, Grouping, Unary, Binary, Variable, Assign, Logical, Call, Get, Set, This
+    Literal,
+    Grouping,
+    Unary,
+    Binary,
+    Variable,
+    Assign,
+    Logical,
+    Call,
+    Get,
+    Set,
+    This,
+    Super,
 ]
 
 
@@ -110,5 +128,7 @@ def to_string(expr):
         return f"(= {target} {to_string(expr.value)})"
     if isinstance(expr, This):
         return "this"
+    if isinstance(expr, Super):
+        return f"(super {expr.method.lexeme})"
 
     raise TypeError(f"Unknown expression: {expr!r}")

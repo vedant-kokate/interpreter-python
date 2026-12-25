@@ -8,6 +8,7 @@ from app.expr import (
     Literal,
     Logical,
     Set,
+    Super,
     This,
     Unary,
     Variable,
@@ -27,7 +28,7 @@ class Resolver:
         # initializer has finished, so the variable is ready to use.
         self.scopes = []
         self.function_kind = None  # "function", "method" or "initializer".
-        self.in_class = False
+        self.class_kind = None  # "class" or "subclass".
 
     def resolve_all(self, statements):
         for statement in statements:
@@ -67,7 +68,7 @@ class Resolver:
                         stmt.superclass.name, "A class can't inherit from itself."
                     )
                 self.resolve_expression(stmt.superclass)
-            self.resolve_methods(stmt.methods)
+            self.resolve_methods(stmt)
         elif isinstance(stmt, Return):
             if self.function_kind is None:
                 raise ParseError(stmt.keyword, "Can't return from top-level code.")
@@ -80,16 +81,21 @@ class Resolver:
         else:
             raise TypeError(f"Unknown statement: {stmt!r}")
 
-    def resolve_methods(self, methods):
-        enclosing_in_class = self.in_class
-        self.in_class = True
+    def resolve_methods(self, stmt):
+        enclosing_kind = self.class_kind
+        self.class_kind = "class" if stmt.superclass is None else "subclass"
+        # Matches the scope that the interpreter creates around a subclass.
+        if stmt.superclass is not None:
+            self.scopes.append({"super": True})
         # Matches the scope that LoxFunction.bind creates around a method.
         self.scopes.append({"this": True})
-        for method in methods:
+        for method in stmt.methods:
             kind = "initializer" if method.name.lexeme == "init" else "method"
             self.resolve_function(method, kind)
         self.scopes.pop()
-        self.in_class = enclosing_in_class
+        if stmt.superclass is not None:
+            self.scopes.pop()
+        self.class_kind = enclosing_kind
 
     def resolve_function(self, function, kind):
         enclosing_kind = self.function_kind
@@ -131,8 +137,16 @@ class Resolver:
             self.resolve_expression(expr.object)
             self.resolve_expression(expr.value)
         elif isinstance(expr, This):
-            if not self.in_class:
+            if self.class_kind is None:
                 raise ParseError(expr.keyword, "Can't use 'this' outside of a class.")
+            expr.depth = self.depth_of(expr.keyword)
+        elif isinstance(expr, Super):
+            if self.class_kind is None:
+                raise ParseError(expr.keyword, "Can't use 'super' outside of a class.")
+            if self.class_kind == "class":
+                raise ParseError(
+                    expr.keyword, "Can't use 'super' in a class with no superclass."
+                )
             expr.depth = self.depth_of(expr.keyword)
         else:
             raise TypeError(f"Unknown expression: {expr!r}")

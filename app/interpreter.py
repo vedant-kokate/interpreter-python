@@ -10,6 +10,7 @@ from app.expr import (
     Literal,
     Logical,
     Set,
+    Super,
     This,
     Unary,
     Variable,
@@ -141,15 +142,18 @@ def execute(stmt, environment):
         environment.define(stmt.name.lexeme, LoxFunction(stmt, environment))
     elif isinstance(stmt, Class):
         superclass = None
+        method_scope = environment
         if stmt.superclass is not None:
             superclass = evaluate(stmt.superclass, environment)
             if not isinstance(superclass, LoxClass):
                 raise LoxRuntimeError(
                     stmt.superclass.name, "Superclass must be a class."
                 )
+            method_scope = Environment(environment)
+            method_scope.define("super", superclass)
         methods = {
             method.name.lexeme: LoxFunction(
-                method, environment, is_initializer=method.name.lexeme == "init"
+                method, method_scope, is_initializer=method.name.lexeme == "init"
             )
             for method in stmt.methods
         }
@@ -181,6 +185,8 @@ def evaluate(expr, environment):
         return environment.get(expr.name, expr.depth)
     if isinstance(expr, This):
         return environment.get(expr.keyword, expr.depth)
+    if isinstance(expr, Super):
+        return evaluate_super(expr, environment)
     if isinstance(expr, Assign):
         value = evaluate(expr.value, environment)
         environment.assign(expr.name, expr.depth, value)
@@ -209,6 +215,19 @@ def evaluate(expr, environment):
         return evaluate_binary(expr, environment)
 
     raise TypeError(f"Unknown expression: {expr!r}")
+
+
+def evaluate_super(expr, environment):
+    superclass = environment.get(expr.keyword, expr.depth)
+    # LoxFunction.bind puts "this" in the scope just inside the one with "super".
+    instance = environment.ancestor(expr.depth - 1).values["this"]
+
+    method = superclass.find_method(expr.method.lexeme)
+    if method is None:
+        raise LoxRuntimeError(
+            expr.method, f"Undefined property '{expr.method.lexeme}'."
+        )
+    return method.bind(instance)
 
 
 def evaluate_call(expr, environment):
