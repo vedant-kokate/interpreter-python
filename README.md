@@ -1,5 +1,3 @@
-[![progress-banner](https://backend.codecrafters.io/progress/interpreter/c4028d76-3208-4b11-a293-6943d9c993df)](https://app.codecrafters.io/users/vedant-kokate?r=2qF)
-
 # Lox Interpreter in Python
 
 A tree-walking interpreter for [Lox](https://craftinginterpreters.com/the-lox-language.html), written from scratch in Python in about 1,250 lines, using only the standard library. Lox is the small scripting language from Robert Nystrom's book [Crafting Interpreters](https://craftinginterpreters.com/). The interpreter supports variables, control flow, functions, closures, classes and inheritance.
@@ -135,3 +133,5 @@ Requires [`uv`](https://docs.astral.sh/uv/) and Python 3.14 or newer. There are 
 ```
 
 There's no test suite in the repo. The interpreter was tested against CodeCrafters' tester with `codecrafters submit`.
+
+[![progress-banner](https://backend.codecrafters.io/progress/interpreter/c4028d76-3208-4b11-a293-6943d9c993df)](https://app.codecrafters.io/users/vedant-kokate?r=2qF)
